@@ -26,3 +26,8 @@ A arquitetura e as funcionalidades de câmera do projeto de referência podem se
 A referência Yaahua/vcam declara licença MIT. Qualquer redistribuição de código derivado deve preservar o aviso de copyright e a licença original. Este repositório começa com uma implementação independente de preview local e não copia os arquivos-fonte do módulo original.
 
 Uso responsável: utilize vídeos próprios e não apresente mídia gravada como captura ao vivo para enganar pessoas, serviços ou verificações.
+
+
+## Próxima etapa: câmera virtual real
+
+A avaliação técnica da arquitetura oficial do Android 15/16 e suas restrições está em [docs/ANDROID16_VIRTUAL_CAMERA_FEASIBILITY.md](docs/ANDROID16_VIRTUAL_CAMERA_FEASIBILITY.md). O projeto não deve ser apresentado como câmera virtual funcional até que um app cliente de teste descubra a câmera pelas APIs do Android e receba quadros do vídeo selecionado.
