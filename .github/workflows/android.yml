@@ -1,4 +1,4 @@
-name: Android APK
+name: Android APK and emulator smoke test
 on:
   push:
     branches: [ main ]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,10 +15,30 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Launch app in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: VCam-Android-debug
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop com.lucas.vcam
+            adb shell am start -W -n com.lucas.vcam/.MainActivity
+            sleep 5
+            adb shell dumpsys activity activities | grep -q 'com.lucas.vcam/.MainActivity'
+            if adb logcat -d -t 3000 | grep -E 'FATAL EXCEPTION|Process: com.lucas.vcam'; then
+              echo "App crashed during startup"
+              exit 1
+            fi
+            adb shell input keyevent 4
+      - name: Upload APK only after emulator launch passes
+        uses: actions/upload-artifact@v4
+        with:
+          name: VCam-Android-debug-tested
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
